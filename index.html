@@ -47,7 +47,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .di{background:var(--elev);border:1px solid var(--bdr);color:var(--tp);font-family:'Roboto',sans-serif;outline:none;transition:border-color .2s;width:100%;padding:10px 14px;font-size:13px;font-weight:300}
 .di:focus{border-color:var(--gold)}.di::placeholder{color:var(--dim)}
 ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--nbr);border-radius:3px}
-@media(prefers-reduced-motion:reduce){.o1,.o2,.o3,.mq,.fi1,.fi2,.fi3,.fi4{animation:none;opacity:1}}
+.bgr{width:22px;height:15px;position:relative;display:flex;flex-direction:column;justify-content:space-between}
+.bgr span{display:block;height:1.5px;width:100%;background:var(--dim);transition:transform .32s cubic-bezier(.65,0,.35,1),opacity .2s ease,background .3s ease;transform-origin:center}
+.bgr.open span{background:var(--gold)}
+.bgr.open span:nth-child(1){transform:translateY(6.75px) rotate(45deg)}
+.bgr.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+.bgr.open span:nth-child(3){transform:translateY(-6.75px) rotate(-45deg)}
+@keyframes menuIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.mmenu{animation:menuIn .35s cubic-bezier(.16,1,.3,1) forwards}
+@media(prefers-reduced-motion:reduce){.o1,.o2,.o3,.mq,.fi1,.fi2,.fi3,.fi4,.mmenu{animation:none;opacity:1}.bgr span{transition:none}}
 </style>
 </head>
 <body>
@@ -56,8 +64,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 const {useState,useEffect,useRef}=React;
 
 // ── FILL INI SETELAH BIKIN PROJECT SUPABASE ──
-const SUPABASE_URL='https://wsjcvwwnydxpurtlaosi.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_aDCs0GZGoltNV_zjA69QqQ_yBbuu7SJ';
+const SUPABASE_URL='FILL_YOUR_SUPABASE_URL';
+const SUPABASE_ANON_KEY='FILL_YOUR_SUPABASE_ANON_KEY';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
 const SKILLS={
@@ -179,19 +187,12 @@ function Nav(){
       <div style={{maxWidth:1100,margin:'0 auto',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
         <span className="jf" onClick={()=>window.scrollTo({top:0,behavior:'smooth'})} style={{color:'var(--gold)',letterSpacing:'.15em',fontWeight:700,fontSize:'18px',cursor:'pointer'}}>FRM</span>
         <div className="hidden md:flex gap-8">{ls.map(([id,lb])=><button key={id} onClick={()=>go(id)} className="nl text-sm">{lb}</button>)}</div>
-        <button className="md:hidden nl p-2" onClick={()=>setOp(!op)} style={{color:'var(--dim)'}}>
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-            {op?<path d="M4 4L18 18M18 4L4 18" stroke="currentColor" strokeWidth="1.5"/>:<>
-              <line y1="5" x2="22" y2="5" stroke="currentColor" strokeWidth="1.5"/>
-              <line y1="11" x2="22" y2="11" stroke="currentColor" strokeWidth="1.5"/>
-              <line y1="17" x2="22" y2="17" stroke="currentColor" strokeWidth="1.5"/>
-            </>}
-          </svg>
+        <button className="md:hidden p-2" onClick={()=>setOp(!op)} style={{background:'none',border:'none',cursor:'pointer'}}>
+          <span className={`bgr ${op?'open':''}`}><span/><span/><span/></span>
         </button>
       </div>
     </nav>
-    {op&&<div style={{position:'fixed',inset:0,zIndex:50,background:'rgba(17,18,24,.98)',backdropFilter:'blur(16px)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:40}}>
-      <span className="jf" style={{color:'var(--gold)',letterSpacing:'.15em',fontWeight:700,fontSize:'24px',marginBottom:8}}>FRM</span>
+    {op&&<div className="mmenu" style={{position:'fixed',inset:0,zIndex:50,background:'rgba(17,18,24,.98)',backdropFilter:'blur(16px)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:40}}>
       {ls.map(([id,lb])=><button key={id} onClick={()=>go(id)} className="nl jf text-2xl" style={{fontWeight:300}}>{lb}</button>)}
       <button onClick={()=>setOp(false)} className="nl jf mt-4" style={{fontSize:'12px',letterSpacing:'.15em'}}>TUTUP</button>
     </div>}
@@ -416,6 +417,12 @@ function App(){
     const {data:sub}=sb.auth.onAuthStateChange((_e,session)=>setIsAdmin(!!session));
     const ch=sb.channel('projects-live').on('postgres_changes',{event:'*',schema:'public',table:'projects'},refetch).subscribe();
     return()=>{sub.subscription.unsubscribe();sb.removeChannel(ch);};
+  },[]);
+
+  useEffect(()=>{
+    const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vi');ro.unobserve(e.target)}}),{threshold:.1});
+    document.querySelectorAll('.rv:not(.vi)').forEach(el=>{if(!el.closest('#projects'))ro.observe(el);});
+    return()=>ro.disconnect();
   },[]);
 
   const logout=async()=>{await sb.auth.signOut();setIsAdmin(false);setShowAdmin(false);};
