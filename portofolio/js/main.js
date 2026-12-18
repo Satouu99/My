@@ -190,6 +190,140 @@ function Footer({onAdminClick}){
   );
 }
 
+function SetupNotice(){
+  return(
+    <div style={{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',padding:32,textAlign:'center'}}>
+      <div style={{maxWidth:460}}>
+        <div className="jf" style={{color:'var(--gold)',fontSize:'12px',letterSpacing:'.2em',marginBottom:16}}>BELUM DIKONFIGURASI</div>
+        <h1 className="jf" style={{fontWeight:300,fontSize:'1.6rem',marginBottom:16}}>Supabase belum disambungkan</h1>
+        <p style={{color:'var(--dim)',fontWeight:300,lineHeight:1.8,fontSize:'14px'}}>
+          Buka <code style={{color:'var(--glt)'}}>js/supabase.js</code>, ganti <code style={{color:'var(--glt)'}}>SUPABASE_URL</code> dan <code style={{color:'var(--glt)'}}>SUPABASE_ANON_KEY</code> dengan punya proyek kamu sendiri (Supabase Dashboard → Project Settings → API), lalu simpan dan reload.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function App(){
+  const [projects,setProjects]=React.useState([]);
+  const [loading,setLoading]=React.useState(true);
+  const [isAdmin,setIsAdmin]=React.useState(false);
+  const [showLogin,setShowLogin]=React.useState(false);
+  const [showAdmin,setShowAdmin]=React.useState(false);
+
+  const refetch=async()=>{
+    if(!sb)return;
+    const {data,error}=await sb.from('projects').select('*').order('order_num',{ascending:true});
+    if(!error)setProjects(data||[]);
+    setLoading(false);
+  };
+
+  React.useEffect(()=>{
+    if(!SUPABASE_CONFIGURED)return;
+    refetch();
+    sb.auth.getSession().then(({data})=>setIsAdmin(!!data.session));
+    const {data:sub}=sb.auth.onAuthStateChange((_e,session)=>setIsAdmin(!!session));
+    const ch=sb.channel('projects-live').on('postgres_changes',{event:'*',schema:'public',table:'projects'},refetch).subscribe();
+    return()=>{sub.subscription.unsubscribe();sb.removeChannel(ch);};
+  },[]);
+
+  if(!SUPABASE_CONFIGURED)return <SetupNotice/>;
+
+  React.useEffect(()=>{
+    const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vi');ro.unobserve(e.target)}}),{threshold:.1});
+    document.querySelectorAll('.rv:not(.vi)').forEach(el=>{if(!el.closest('#projects'))ro.observe(el);});
+    return()=>ro.disconnect();
+  },[]);
+
+  const logout=async()=>{await sb.auth.signOut();setIsAdmin(false);setShowAdmin(false);};
+
+  return(
+    <div style={{background:'var(--bg)',minHeight:'100vh'}}>
+      <Nav/><Hero/><About/><Skills/>
+      <Projects projects={projects} loading={loading}/>
+      <Contact/>
+      <Footer onAdminClick={()=>isAdmin?setShowAdmin(true):setShowLogin(true)}/>
+      {isAdmin&&(
+        <button onClick={()=>setShowAdmin(true)} title="Kelola Proyek" style={{position:'fixed',bottom:32,right:28,zIndex:150,width:52,height:52,borderRadius:'50%',background:'var(--gold)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 4px 20px rgba(201,168,76,.35)'}}>
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" style={{color:'#0A0B0F'}}><path d="M3 17.25V19h1.75l10.06-10.06-1.75-1.75L3 17.25zM17.71 6.04a.996.996 0 0 0 0-1.41l-1.34-1.34a.996.996 0 0 0-1.41 0l-1.05 1.05 2.75 2.75 1.05-1.05z" fill="currentColor"/></svg>
+        </button>
+      )}
+      {showLogin&&<LoginModal onClose={()=>setShowLogin(false)} onLoggedIn={()=>setShowAdmin(true)}/>}
+      {showAdmin&&<AdminPanel projects={projects} onClose={()=>setShowAdmin(false)} onLogout={logout}/>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);      </div>
+      <div style={{overflow:'hidden',borderTop:'1px solid var(--bdr)',borderBottom:'1px solid var(--bdr)',padding:'18px 0'}}>
+        <div className="mq" style={{display:'flex',gap:36,width:'max-content'}}>
+          {dbl.map((sk,i)=>(
+            <span key={i} className="jf" style={{flexShrink:0,display:'flex',alignItems:'center',gap:36,fontSize:'12px',letterSpacing:'.15em',fontWeight:300,color:i%4===0?'var(--gold)':'var(--dim)'}}>
+              {sk}<span style={{width:3,height:3,borderRadius:'50%',background:'var(--bdr)',display:'inline-block'}}/>
+            </span>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Contact(){
+  const [f,setF]=React.useState({name:'',email:'',msg:''});
+  const [ok,setOk]=React.useState(false);
+  const send=e=>{e.preventDefault();setOk(true);setF({name:'',email:'',msg:''});setTimeout(()=>setOk(false),4000)};
+  const LBL2={color:'var(--dim)',fontSize:'10px',letterSpacing:'.18em',display:'block',marginBottom:6,fontFamily:'Josefin Sans,sans-serif'};
+  return(
+    <section id="contact" style={{padding:'100px 24px',background:'var(--bg)'}}>
+      <div style={{maxWidth:1100,margin:'0 auto'}}>
+        <div className="rv" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(270px,1fr))',gap:60}}>
+          <div>
+            <div className="jf" style={{color:'var(--gold)',fontWeight:300,letterSpacing:'.2em',fontSize:'12px',marginBottom:14}}>KONTAK</div>
+            <h2 className="jf" style={{fontSize:'clamp(1.8rem,4vw,2.8rem)',fontWeight:300,margin:'0 0 10px'}}>Ngobrol Bareng?</h2>
+            <div style={{height:2,background:'linear-gradient(90deg,var(--gold),transparent)',marginBottom:20,width:56}}/>
+            <p style={{fontWeight:300,fontSize:'14px',color:'var(--dim)',lineHeight:1.8,maxWidth:360,marginBottom:36}}>Ada proyek, kolaborasi, atau sekadar diskusi teknis — kirim pesan. Saya selalu siap ngobrol soal kode.</p>
+            {[['✉','Email','faizramdhan@student.ac.id'],['⬡','GitHub','github.com/faizrm'],['◈','Info','NIM 260203002 · 1IKRA']].map(([ic,l,v])=>(
+              <div key={l} style={{display:'flex',gap:14,alignItems:'center',marginBottom:18}}>
+                <div style={{width:36,height:36,border:'1px solid var(--bdr)',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--gold)',fontSize:'14px',flexShrink:0}}>{ic}</div>
+                <div><div className="jf" style={{fontSize:'10px',color:'var(--dim)',letterSpacing:'.15em'}}>{l}</div><div style={{fontSize:'13px',color:'var(--tp)',fontWeight:300}}>{v}</div></div>
+              </div>
+            ))}
+          </div>
+          <div>
+            {ok?(
+              <div className="contact-ok">
+                <div style={{color:'var(--gold)',fontSize:'30px',marginBottom:14}}>✓</div>
+                <div className="jf" style={{fontWeight:300,color:'var(--tp)',fontSize:'18px',marginBottom:8}}>Terkirim!</div>
+                <div style={{fontSize:'13px',color:'var(--dim)',fontWeight:300}}>Faiz akan membalas sesegera mungkin.</div>
+              </div>
+            ):(
+              <form onSubmit={send} style={{display:'flex',flexDirection:'column',gap:16}}>
+                {[['Nama','text','name','Nama kamu'],['Email','email','email','email@kamu.com']].map(([l,t,k,ph])=>(
+                  <div key={k}><label className="jf" style={LBL2}>{l.toUpperCase()}</label><input className="di" type={t} placeholder={ph} value={f[k]} onChange={e=>setF({...f,[k]:e.target.value})} required/></div>
+                ))}
+                <div><label className="jf" style={LBL2}>PESAN</label><textarea className="di" rows={5} placeholder="Ceritakan idenya..." value={f.msg} onChange={e=>setF({...f,msg:e.target.value})} required style={{resize:'vertical'}}/></div>
+                <button type="submit" className="gt jf" style={{padding:'13px',fontSize:'13px',letterSpacing:'.12em',fontWeight:400}}>KIRIM PESAN</button>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Footer({onAdminClick}){
+  return(
+    <footer style={{padding:'28px 24px',borderTop:'1px solid var(--bdr)',background:'var(--surf)'}}>
+      <div style={{maxWidth:1100,margin:'0 auto',display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:12}}>
+        <span className="jf" style={{color:'var(--gold)',fontWeight:700,fontSize:'18px',letterSpacing:'.15em'}}>FRM</span>
+        <span style={{fontSize:'12px',color:'var(--dim)',fontWeight:300}}>Faiz Ramdhan Muzaki · 260203002 · 1IKRA · 2026</span>
+        <button onClick={onAdminClick} className="nl" style={{fontSize:'10px',letterSpacing:'.1em',opacity:.5}}>admin</button>
+      </div>
+    </footer>
+  );
+}
+
 function App(){
   const [projects,setProjects]=React.useState([]);
   const [loading,setLoading]=React.useState(true);
