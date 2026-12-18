@@ -1,0 +1,8 @@
+@keyframes f1{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-50px) scale(1.1)}66%{transform:translate(-20px,20px) scale(.9)}}
+@keyframes f2{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-40px,30px) scale(.85)}66%{transform:translate(50px,-20px) scale(1.15)}}
+@keyframes f3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(20px,40px) scale(1.2)}}
+@keyframes fiu{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+.o1{animation:f1 12s ease-in-out infinite}.o2{animation:f2 15s ease-in-out infinite}.o3{animation:f3 10s ease-in-out infinite}
+.fi1{animation:fiu .8s ease forwards;opacity:0}.fi2{animation:fiu .8s .2s ease forwards;opacity:0}
+.fi3{animation:fiu .8s .4s ease forwards;opacity:0}.fi4{animation:fiu .8s .6s ease forwards;opacity:0}
+@media(prefers-reduced-motion:reduce){.o1,.o2,.o3,.fi1,.fi2,.fi3,.fi4{animation:none;opacity:1}}
