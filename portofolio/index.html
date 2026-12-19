@@ -33,14 +33,23 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .di{background:var(--elev);border:1px solid var(--bdr);color:var(--tp);font-family:'Roboto',sans-serif;outline:none;transition:border-color .2s;width:100%;padding:10px 14px;font-size:13px;font-weight:300}
 .di:focus{border-color:var(--gold)}.di::placeholder{color:var(--dim)}
 ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--nbr);border-radius:3px}
-.sidebar{position:fixed;top:0;left:0;bottom:0;width:216px;background:var(--surf);border-right:1px solid var(--bdr);padding:28px 14px;display:flex;flex-direction:column;gap:4px;z-index:120;overflow-y:auto}
-.side-btn{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;border:none;cursor:pointer;background:transparent;color:var(--dim);font-family:'Josefin Sans',sans-serif;font-weight:300;font-size:14px;letter-spacing:.04em;text-align:left;transition:background .2s,color .2s;width:100%}
+.sidebar{position:fixed;top:0;right:0;bottom:0;background:var(--surf);border-left:1px solid var(--bdr);padding:28px 14px;display:flex;flex-direction:column;z-index:120;overflow-y:auto;overflow-x:hidden;transition:width .3s cubic-bezier(.4,0,.2,1)}
+.side-toggle{position:absolute;top:26px;left:-14px;width:28px;height:28px;border-radius:50%;background:var(--gold);border:1px solid var(--bg);color:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.45);z-index:3}
+.sidebar-logo{position:relative;z-index:1;cursor:pointer;margin-bottom:20px;white-space:nowrap}
+.sidebar.collapsed .sidebar-logo{text-align:center}
+.side-div{height:1px;background:var(--bdr);margin:16px 6px;position:relative;z-index:1}
+.side-nav{position:relative;z-index:1;display:flex;flex-direction:column;gap:4px}
+.side-btn{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;border:none;cursor:pointer;background:transparent;color:var(--dim);font-family:'Josefin Sans',sans-serif;font-weight:300;font-size:14px;letter-spacing:.04em;text-align:left;transition:background .2s,color .2s;width:100%;white-space:nowrap}
+.sidebar.collapsed .side-btn{justify-content:center;padding:12px 0}
 .side-btn.active{background:rgba(201,168,76,.14);color:var(--gold)}
 .side-btn:hover{color:var(--glt)}
+.side-orb{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(201,168,76,.09) 0%,transparent 72%);filter:blur(18px);pointer-events:none;z-index:0}
+.side-stats{position:relative;z-index:1;margin-top:auto}
 .bottom-nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:120;background:var(--surf);border:1px solid var(--bdr);border-radius:999px;padding:8px;display:flex;gap:2px;box-shadow:0 10px 32px rgba(0,0,0,.45)}
 .bottom-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 14px;border-radius:999px;border:none;background:transparent;color:var(--dim);cursor:pointer;font-family:'Josefin Sans',sans-serif;font-weight:300;font-size:9px;letter-spacing:.04em;transition:background .25s,color .2s}
 .bottom-btn.active{background:var(--gold);color:var(--bg)}
-@media(min-width:769px){.nav{display:none}.bottom-nav{display:none}.app-shell{padding-left:216px}}
+.app-shell{transition:padding-right .3s cubic-bezier(.4,0,.2,1)}
+@media(min-width:769px){.nav{display:none}.bottom-nav{display:none}.app-shell{padding-right:var(--sbw,216px)}}
 @media(max-width:768px){.sidebar{display:none}.app-shell{padding-bottom:88px}}
 @keyframes f1{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-50px) scale(1.1)}66%{transform:translate(-20px,20px) scale(.9)}}
 @keyframes f2{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-40px,30px) scale(.85)}66%{transform:translate(50px,-20px) scale(1.15)}}
@@ -275,16 +284,47 @@ const NAV_ITEMS=[
   ['contact','Kontak',<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3.5" width="12" height="9" rx="1.2" stroke="currentColor" strokeWidth="1.3"/><path d="M2.5 4.5 8 9l5.5-4.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/></svg>],
 ];
 
-function Sidebar({active,setActive,onHome}){
+function Sidebar({active,setActive,onHome,open,setOpen}){
+  const stats=[['3+','Proyek'],['5+','Teknologi'],['1','Semester']];
   return(
-    <div className="sidebar">
-      <div className="jf" style={{cursor:'pointer',marginBottom:24}} onClick={onHome}>
-        <div style={{color:'var(--gold)',fontWeight:700,fontSize:20,letterSpacing:'.15em',padding:'0 10px'}}>FRM</div>
-        <div style={{color:'var(--dim)',fontSize:10,letterSpacing:'.15em',padding:'0 10px',marginTop:4,fontWeight:300}}>PORTOFOLIO</div>
+    <div className={`sidebar ${open?'':'collapsed'}`} style={{width:open?216:76}}>
+      <button className="side-toggle" onClick={()=>setOpen(!open)} title={open?'Tutup sidebar':'Buka sidebar'}>
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none" style={{transform:open?'rotate(0deg)':'rotate(180deg)',transition:'transform .3s'}}>
+          <path d="M8.3 2 3.8 6.5l4.5 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </button>
+      <div className="jf sidebar-logo" onClick={onHome}>
+        <div style={{color:'var(--gold)',fontWeight:700,fontSize:open?20:17,letterSpacing:'.1em'}}>{open?'FRM':'F'}</div>
+        {open&&<div style={{color:'var(--dim)',fontSize:10,letterSpacing:'.15em',marginTop:4,fontWeight:300}}>PORTOFOLIO</div>}
       </div>
-      {NAV_ITEMS.map(([id,label,icon])=>(
-        <button key={id} onClick={()=>setActive(id)} className={`side-btn ${active===id?'active':''}`}>{icon}<span>{label}</span></button>
-      ))}
+      <div className="side-div"/>
+      <div className="side-nav">
+        {NAV_ITEMS.map(([id,label,icon])=>(
+          <button key={id} onClick={()=>setActive(id)} className={`side-btn ${active===id?'active':''}`} title={label}>
+            {icon}{open&&<span>{label}</span>}
+          </button>
+        ))}
+      </div>
+      <div className="side-orb"/>
+      <div className="side-stats">
+        <div className="side-div"/>
+        {open?(
+          <>
+            {stats.map(([n,l])=>(
+              <div key={l} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'7px 10px'}}>
+                <span style={{fontSize:11,color:'var(--dim)',fontWeight:300}}>{l}</span>
+                <span className="jf" style={{fontSize:14,color:'var(--gold)',fontWeight:700}}>{n}</span>
+              </div>
+            ))}
+            <div className="side-div"/>
+            <div style={{padding:'8px 10px 4px',fontSize:9,color:'var(--dim)',letterSpacing:'.1em',fontWeight:300,textAlign:'center',lineHeight:1.6}}>NIM 260203002<br/>1IKRA</div>
+          </>
+        ):(
+          <div style={{display:'flex',flexDirection:'column',gap:10,alignItems:'center',padding:'4px 0'}}>
+            {stats.map(([n])=><span key={n} className="jf" style={{fontSize:13,color:'var(--gold)',fontWeight:700}}>{n}</span>)}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -477,6 +517,7 @@ function App(){
   const [showLogin,setShowLogin]=React.useState(false);
   const [showAdmin,setShowAdmin]=React.useState(false);
   const [view,setView]=React.useState('home');
+  const [sidebarOpen,setSidebarOpen]=React.useState(true);
 
   const refetch=async()=>{
     if(!sb)return;
@@ -501,9 +542,9 @@ function App(){
   return(
     <div style={{background:'var(--bg)',minHeight:'100vh'}}>
       <Nav onHome={()=>setView('home')}/>
-      <Sidebar active={view} setActive={setView} onHome={()=>setView('home')}/>
+      <Sidebar active={view} setActive={setView} onHome={()=>setView('home')} open={sidebarOpen} setOpen={setSidebarOpen}/>
       <BottomNav active={view} setActive={setView}/>
-      <div className="app-shell">
+      <div className="app-shell" style={{'--sbw':sidebarOpen?'216px':'76px'}}>
       <div key={view} className="view-fade">
         {view==='home'&&<><Hero onGoProjects={()=>setView('projects')} onGoContact={()=>setView('contact')}/><About/></>}
         {view==='skills'&&<Skills/>}
