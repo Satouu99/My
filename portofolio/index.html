@@ -54,13 +54,24 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .mq{animation:mq 28s linear infinite}
 .chi{border:1px solid var(--bdr);background:var(--elev);color:var(--dim);transition:border-color .2s,color .2s;padding:4px 14px;font-family:'Josefin Sans',sans-serif;font-size:12px;font-weight:300;letter-spacing:.05em;display:inline-block}
 .chi:hover{border-color:var(--gold);color:var(--glt)}
-.pc{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;overflow:hidden;transition:border-color .3s,transform .3s}
+.pc{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;overflow:hidden;transition:border-color .3s,transform .3s;animation:fiu .5s ease both}
 .pc:hover{border-color:var(--gold);transform:translateY(-3px)}
 .pc-body{padding:28px 32px 32px}
-.pc-img-wrap{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:var(--elev)}
-.pc-img-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
-.pc:hover .pc-img-wrap img{transform:scale(1.04)}
-@media(prefers-reduced-motion:reduce){.mq{animation:none}}
+.pc-img-wrap{position:relative;width:100%;aspect-ratio:16/8;overflow:hidden;background:var(--surf)}
+.pc-img-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.pc-img-blur{filter:blur(22px) brightness(.55) saturate(1.1);transform:scale(1.15)}
+.pc-img-sharp{-webkit-mask-image:linear-gradient(to bottom,#000 42%,transparent 88%);mask-image:linear-gradient(to bottom,#000 42%,transparent 88%);transition:transform .6s ease}
+.pc:hover .pc-img-sharp{transform:scale(1.04)}
+@media(prefers-reduced-motion:reduce){.mq{animation:none}.pc{animation:none}}
+.sbar-track{height:4px;background:var(--elev);border-radius:2px;overflow:hidden}
+.sbar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--gold),var(--glt));transition:width 1s cubic-bezier(.16,1,.3,1)}
+.rail{position:fixed;top:50%;right:20px;transform:translateY(-50%);z-index:120;display:flex;flex-direction:column;gap:6px;background:var(--surf);border:1px solid var(--bdr);border-radius:16px;padding:10px}
+.rail-btn{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:10px;border:none;cursor:pointer;background:transparent;color:var(--dim);transition:background .2s,color .2s;font-family:'Josefin Sans',sans-serif;font-weight:300;font-size:13px;letter-spacing:.04em;white-space:nowrap}
+.rail-btn.active{background:rgba(201,168,76,.14);color:var(--gold)}
+.rail-btn:hover{color:var(--glt)}
+.view-fade{animation:fiu .5s ease}
+@media(max-width:640px){.rail{right:10px;padding:8px}.rail-btn{padding:10px;gap:0}.rail-btn span{display:none}}
+@media(prefers-reduced-motion:reduce){.view-fade{animation:none}}
 .contact-ok{height:100%;min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--gold);padding:48px;text-align:center}
 </style>
 </head>
@@ -187,15 +198,10 @@ function AdminPanel({projects,onClose,onLogout}){
 
 function Projects({projects,loading}){
   const chips=t=>(t||'').split(',').map(s=>s.trim()).filter(Boolean);
-  React.useEffect(()=>{
-    const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vi');ro.unobserve(e.target)}}),{threshold:.1});
-    document.querySelectorAll('#projects .rv:not(.vi)').forEach(el=>ro.observe(el));
-    return()=>ro.disconnect();
-  },[projects]);
   return(
-    <section id="projects" style={{padding:'100px 24px',background:'var(--surf)'}}>
+    <section id="projects" style={{padding:'60px 24px 0'}}>
       <div style={{maxWidth:1100,margin:'0 auto'}}>
-        <div className="rv" style={{marginBottom:44}}>
+        <div style={{marginBottom:44}}>
           <div className="jf" style={{color:'var(--gold)',fontWeight:300,letterSpacing:'.2em',fontSize:'12px',marginBottom:14}}>PROYEK</div>
           <h2 className="jf" style={{fontSize:'clamp(1.8rem,4vw,2.8rem)',fontWeight:300,margin:'0 0 10px'}}>Yang Sudah Dibangun</h2>
           <div style={{height:2,background:'linear-gradient(90deg,var(--gold),transparent)',width:56}}/>
@@ -204,8 +210,11 @@ function Projects({projects,loading}){
         {!loading&&projects.length===0&&<div style={{color:'var(--dim)',fontWeight:300,fontSize:'14px',padding:'40px 0'}}>Belum ada proyek.</div>}
         <div style={{display:'flex',flexDirection:'column',gap:20}}>
           {projects.map((p,i)=>(
-            <div key={p.id} className="rv pc">
-              {p.image_url&&<div className="pc-img-wrap"><img src={p.image_url} alt={p.n} loading="lazy"/></div>}
+            <div key={p.id} className="pc" style={{animationDelay:(i*0.08)+'s'}}>
+              {p.image_url&&<div className="pc-img-wrap">
+                <img className="pc-img-blur" src={p.image_url} alt="" aria-hidden="true"/>
+                <img className="pc-img-sharp" src={p.image_url} alt={p.n} loading="lazy"/>
+              </div>}
               <div className="pc-body">
                 <div style={{display:'grid',gridTemplateColumns:'auto 1fr',gap:28,alignItems:'start'}}>
                   <div className="jf" style={{fontWeight:100,fontSize:'42px',lineHeight:1,color:'rgba(201,168,76,.18)',minWidth:56,textAlign:'center'}}>{String(i+1).padStart(2,'0')}</div>
@@ -227,38 +236,59 @@ function Projects({projects,loading}){
   );
 }
 const SKILLS={
-  Frontend:['HTML5','CSS3','JavaScript','React.js','Tailwind CSS'],
-  Backend:['Node.js','Express.js','PHP'],
-  Database:['MySQL','SQLite','Supabase'],
-  Tools:['Git','GitHub','VS Code','Termux'],
+  Frontend:[['HTML5',85],['CSS3',80],['JavaScript',75],['React.js',65],['Tailwind CSS',70]],
+  Backend:[['Node.js',70],['Express.js',60],['PHP',55]],
+  Database:[['MySQL',65],['SQLite',55],['Supabase',60]],
+  Tools:[['Git',70],['GitHub',70],['VS Code',85],['Termux',75]],
 };
 
-function Nav(){
-  const [sc,setSc]=React.useState(false);
-  const [op,setOp]=React.useState(false);
-  React.useEffect(()=>{const h=()=>setSc(window.scrollY>40);window.addEventListener('scroll',h,{passive:true});return()=>window.removeEventListener('scroll',h)},[]);
-  const go=id=>{document.getElementById(id)?.scrollIntoView({behavior:'smooth'});setOp(false)};
-  const ls=[['about','Tentang'],['skills','Keahlian'],['projects','Proyek'],['contact','Kontak']];
-  return(<>
-    <nav className={`nav ${sc?'sc':''}`}>
-      <div style={{maxWidth:1100,margin:'0 auto',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
-        <span className="jf" onClick={()=>window.scrollTo({top:0,behavior:'smooth'})} style={{color:'var(--gold)',letterSpacing:'.15em',fontWeight:700,fontSize:'18px',cursor:'pointer'}}>FRM</span>
-        <div className="hidden md:flex gap-8">{ls.map(([id,lb])=><button key={id} onClick={()=>go(id)} className="nl text-sm">{lb}</button>)}</div>
-        <button className="md:hidden p-2" onClick={()=>setOp(!op)} style={{background:'none',border:'none',cursor:'pointer'}}>
-          <span className={`bgr ${op?'open':''}`}><span/><span/><span/></span>
-        </button>
+function SkillBar({name,level}){
+  const [w,setW]=React.useState(0);
+  React.useEffect(()=>{const t=setTimeout(()=>setW(level),120);return()=>clearTimeout(t)},[level]);
+  return(
+    <div style={{marginBottom:14}}>
+      <div style={{display:'flex',justifyContent:'space-between',marginBottom:6}}>
+        <span style={{fontSize:13,color:'var(--dim)',fontWeight:300}}>{name}</span>
+        <span className="jf" style={{fontSize:11,color:'var(--gold)'}}>{level}%</span>
       </div>
-    </nav>
-    {op&&<div className="mmenu" style={{position:'fixed',inset:0,zIndex:50,background:'rgba(17,18,24,.98)',backdropFilter:'blur(16px)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:40}}>
-      {ls.map(([id,lb])=><button key={id} onClick={()=>go(id)} className="nl jf text-2xl" style={{fontWeight:300}}>{lb}</button>)}
-      <button onClick={()=>setOp(false)} className="nl jf mt-4" style={{fontSize:'12px',letterSpacing:'.15em'}}>TUTUP</button>
-    </div>}
-  </>);
+      <div className="sbar-track"><div className="sbar-fill" style={{width:w+'%'}}/></div>
+    </div>
+  );
 }
 
-function Hero(){
+function Nav({onHome}){
+  const [sc,setSc]=React.useState(false);
+  React.useEffect(()=>{const h=()=>setSc(window.scrollY>40);window.addEventListener('scroll',h,{passive:true});return()=>window.removeEventListener('scroll',h)},[]);
   return(
-    <section style={{minHeight:'100vh',position:'relative',overflow:'hidden',display:'flex',alignItems:'center'}}>
+    <nav className={`nav ${sc?'sc':''}`}>
+      <div style={{maxWidth:1100,margin:'0 auto',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+        <span className="jf" onClick={onHome} style={{color:'var(--gold)',letterSpacing:'.15em',fontWeight:700,fontSize:'18px',cursor:'pointer'}}>FRM</span>
+      </div>
+    </nav>
+  );
+}
+
+function SideRail({active,setActive}){
+  const items=[
+    ['home','Beranda',<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 7.5 8 2l6 5.5M3.5 6.5V14h3v-4h3v4h3V6.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/></svg>],
+    ['skills','Keahlian',<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.2l-3.8 2.1.7-4.3-3.1-3 4.3-.6L8 1.5z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/></svg>],
+    ['projects','Proyek',<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 4.5a1 1 0 0 1 1-1h3l1.2 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4.5z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/></svg>],
+    ['contact','Kontak',<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3.5" width="12" height="9" rx="1.2" stroke="currentColor" strokeWidth="1.3"/><path d="M2.5 4.5 8 9l5.5-4.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/></svg>],
+  ];
+  return(
+    <div className="rail">
+      {items.map(([id,label,icon])=>(
+        <button key={id} onClick={()=>setActive(id)} className={`rail-btn ${active===id?'active':''}`}>
+          {icon}<span>{label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Hero({onGoProjects,onGoContact}){
+  return(
+    <section style={{minHeight:'calc(100vh - 56px)',position:'relative',overflow:'hidden',display:'flex',alignItems:'center'}}>
       <div style={{position:'absolute',inset:0,pointerEvents:'none',zIndex:0}}>
         <div className="o1" style={{position:'absolute',top:'15%',left:'58%',width:520,height:520,borderRadius:'50%',background:'radial-gradient(circle,rgba(45,90,142,.22) 0%,transparent 70%)',filter:'blur(48px)'}}/>
         <div className="o2" style={{position:'absolute',top:'55%',left:'10%',width:420,height:420,borderRadius:'50%',background:'radial-gradient(circle,rgba(30,58,95,.28) 0%,transparent 70%)',filter:'blur(52px)'}}/>
@@ -270,8 +300,8 @@ function Hero(){
         <h1 className="fi2 jf" style={{fontSize:'clamp(2.6rem,7.5vw,6rem)',fontWeight:700,lineHeight:1.06,letterSpacing:'-.01em',margin:'0 0 28px',background:'linear-gradient(90deg,#C9A84C,#E8C96B,#C9A84C)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text'}}>MUZAKI.</h1>
         <p className="fi3" style={{color:'var(--dim)',fontWeight:300,fontSize:'1rem',lineHeight:1.75,maxWidth:460,marginBottom:40}}>Mahasiswa Teknik Informatika semester satu — membangun bot, basis data, dan antarmuka web. Belajar paling cepat saat tangan sedang menulis kode.</p>
         <div className="fi4" style={{display:'flex',gap:16,flexWrap:'wrap',alignItems:'center'}}>
-          <button className="gt jf" style={{padding:'12px 30px',letterSpacing:'.12em',fontSize:'13px',fontWeight:400}} onClick={()=>document.getElementById('projects')?.scrollIntoView({behavior:'smooth'})}>LIHAT PROYEK</button>
-          <button onClick={()=>document.getElementById('contact')?.scrollIntoView({behavior:'smooth'})} style={{background:'transparent',border:'none',color:'var(--dim)',fontFamily:'Josefin Sans,sans-serif',fontWeight:300,letterSpacing:'.12em',fontSize:'13px',cursor:'pointer',display:'flex',alignItems:'center',gap:8}}>
+          <button className="gt jf" style={{padding:'12px 30px',letterSpacing:'.12em',fontSize:'13px',fontWeight:400}} onClick={onGoProjects}>LIHAT PROYEK</button>
+          <button onClick={onGoContact} style={{background:'transparent',border:'none',color:'var(--dim)',fontFamily:'Josefin Sans,sans-serif',fontWeight:300,letterSpacing:'.12em',fontSize:'13px',cursor:'pointer',display:'flex',alignItems:'center',gap:8}}>
             HUBUNGI SAYA <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" strokeWidth="1.2"/></svg>
           </button>
         </div>
@@ -293,7 +323,7 @@ function About(){
   return(
     <section id="about" style={{padding:'100px 24px',background:'var(--surf)'}}>
       <div style={{maxWidth:1100,margin:'0 auto'}}>
-        <div className="rv" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',gap:64,alignItems:'center'}}>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',gap:64,alignItems:'center'}}>
           <div style={{display:'flex',justifyContent:'center'}}>
             <div style={{position:'relative',width:250,height:310}}>
               <div style={{position:'absolute',inset:0,border:'1px solid var(--bdr)',background:'var(--elev)',overflow:'hidden'}}>
@@ -325,25 +355,20 @@ function About(){
 }
 
 function Skills(){
-  const all=Object.values(SKILLS).flat();const dbl=[...all,...all];
+  const names=Object.values(SKILLS).flat().map(s=>s[0]);const dbl=[...names,...names];
   return(
-    <section id="skills" style={{padding:'100px 0',background:'var(--bg)'}}>
+    <section id="skills" style={{padding:'60px 0 0'}}>
       <div style={{maxWidth:1100,margin:'0 auto',padding:'0 24px'}}>
-        <div className="rv">
+        <div>
           <div className="jf" style={{color:'var(--gold)',fontWeight:300,letterSpacing:'.2em',fontSize:'12px',marginBottom:14}}>KEAHLIAN</div>
           <h2 className="jf" style={{fontSize:'clamp(1.8rem,4vw,2.8rem)',fontWeight:300,margin:'0 0 10px'}}>Stack &amp; Tools</h2>
           <div style={{height:2,background:'linear-gradient(90deg,var(--gold),transparent)',marginBottom:44,width:56}}/>
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:20,marginBottom:64}}>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:20,marginBottom:64}}>
             {Object.entries(SKILLS).map(([cat,items])=>(
-              <div key={cat} style={{background:'var(--surf)',border:'1px solid var(--bdr)',padding:'20px'}}>
+              <div key={cat} style={{background:'var(--surf)',border:'1px solid var(--bdr)',padding:'22px'}}>
                 <div style={{height:2,background:'linear-gradient(90deg,var(--gold),transparent)',marginBottom:16}}/>
-                <div className="jf" style={{fontSize:'11px',color:'var(--gold)',letterSpacing:'.12em',fontWeight:400,marginBottom:14}}>{cat.toUpperCase()}</div>
-                {items.map(sk=>(
-                  <div key={sk} style={{display:'flex',alignItems:'center',gap:10,marginBottom:10}}>
-                    <div style={{width:4,height:4,borderRadius:'50%',background:'var(--gold)',flexShrink:0}}/>
-                    <span style={{fontSize:'13px',color:'var(--dim)',fontWeight:300}}>{sk}</span>
-                  </div>
-                ))}
+                <div className="jf" style={{fontSize:'11px',color:'var(--gold)',letterSpacing:'.12em',fontWeight:400,marginBottom:18}}>{cat.toUpperCase()}</div>
+                {items.map(([name,level])=><SkillBar key={name} name={name} level={level}/>)}
               </div>
             ))}
           </div>
@@ -370,7 +395,7 @@ function Contact(){
   return(
     <section id="contact" style={{padding:'100px 24px',background:'var(--bg)'}}>
       <div style={{maxWidth:1100,margin:'0 auto'}}>
-        <div className="rv" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(270px,1fr))',gap:60}}>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(270px,1fr))',gap:60}}>
           <div>
             <div className="jf" style={{color:'var(--gold)',fontWeight:300,letterSpacing:'.2em',fontSize:'12px',marginBottom:14}}>KONTAK</div>
             <h2 className="jf" style={{fontSize:'clamp(1.8rem,4vw,2.8rem)',fontWeight:300,margin:'0 0 10px'}}>Ngobrol Bareng?</h2>
@@ -438,6 +463,7 @@ function App(){
   const [isAdmin,setIsAdmin]=React.useState(false);
   const [showLogin,setShowLogin]=React.useState(false);
   const [showAdmin,setShowAdmin]=React.useState(false);
+  const [view,setView]=React.useState('home');
 
   const refetch=async()=>{
     if(!sb)return;
@@ -455,24 +481,23 @@ function App(){
     return()=>{sub.subscription.unsubscribe();sb.removeChannel(ch);};
   },[]);
 
-  if(!SUPABASE_CONFIGURED)return <SetupNotice/>;
-
-  React.useEffect(()=>{
-    const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vi');ro.unobserve(e.target)}}),{threshold:.1});
-    document.querySelectorAll('.rv:not(.vi)').forEach(el=>{if(!el.closest('#projects'))ro.observe(el);});
-    return()=>ro.disconnect();
-  },[]);
-
   const logout=async()=>{await sb.auth.signOut();setIsAdmin(false);setShowAdmin(false);};
+
+  if(!SUPABASE_CONFIGURED)return <SetupNotice/>;
 
   return(
     <div style={{background:'var(--bg)',minHeight:'100vh'}}>
-      <Nav/><Hero/><About/><Skills/>
-      <Projects projects={projects} loading={loading}/>
-      <Contact/>
+      <Nav onHome={()=>setView('home')}/>
+      <SideRail active={view} setActive={setView}/>
+      <div key={view} className="view-fade">
+        {view==='home'&&<><Hero onGoProjects={()=>setView('projects')} onGoContact={()=>setView('contact')}/><About/></>}
+        {view==='skills'&&<Skills/>}
+        {view==='projects'&&<Projects projects={projects} loading={loading}/>}
+        {view==='contact'&&<Contact/>}
+      </div>
       <Footer onAdminClick={()=>isAdmin?setShowAdmin(true):setShowLogin(true)}/>
       {isAdmin&&(
-        <button onClick={()=>setShowAdmin(true)} title="Kelola Proyek" style={{position:'fixed',bottom:32,right:28,zIndex:150,width:52,height:52,borderRadius:'50%',background:'var(--gold)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 4px 20px rgba(201,168,76,.35)'}}>
+        <button onClick={()=>setShowAdmin(true)} title="Kelola Proyek" style={{position:'fixed',bottom:32,left:28,zIndex:150,width:52,height:52,borderRadius:'50%',background:'var(--gold)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 4px 20px rgba(201,168,76,.35)'}}>
           <svg width="22" height="22" viewBox="0 0 22 22" fill="none" style={{color:'#0A0B0F'}}><path d="M3 17.25V19h1.75l10.06-10.06-1.75-1.75L3 17.25zM17.71 6.04a.996.996 0 0 0 0-1.41l-1.34-1.34a.996.996 0 0 0-1.41 0l-1.05 1.05 2.75 2.75 1.05-1.05z" fill="currentColor"/></svg>
         </button>
       )}
