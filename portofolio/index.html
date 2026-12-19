@@ -33,15 +33,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .di{background:var(--elev);border:1px solid var(--bdr);color:var(--tp);font-family:'Roboto',sans-serif;outline:none;transition:border-color .2s;width:100%;padding:10px 14px;font-size:13px;font-weight:300}
 .di:focus{border-color:var(--gold)}.di::placeholder{color:var(--dim)}
 ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--nbr);border-radius:3px}
-.bgr{width:22px;height:15px;position:relative;display:flex;flex-direction:column;justify-content:space-between}
-.bgr span{display:block;height:1.5px;width:100%;background:var(--dim);transition:transform .32s cubic-bezier(.65,0,.35,1),opacity .2s ease,background .3s ease;transform-origin:center}
-.bgr.open span{background:var(--gold)}
-.bgr.open span:nth-child(1){transform:translateY(6.75px) rotate(45deg)}
-.bgr.open span:nth-child(2){opacity:0;transform:scaleX(0)}
-.bgr.open span:nth-child(3){transform:translateY(-6.75px) rotate(-45deg)}
-@keyframes menuIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
-.mmenu{animation:menuIn .35s cubic-bezier(.16,1,.3,1) forwards}
-@media(prefers-reduced-motion:reduce){.mmenu{animation:none;opacity:1}.bgr span{transition:none}}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:216px;background:var(--surf);border-right:1px solid var(--bdr);padding:28px 14px;display:flex;flex-direction:column;gap:4px;z-index:120;overflow-y:auto}
+.side-btn{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;border:none;cursor:pointer;background:transparent;color:var(--dim);font-family:'Josefin Sans',sans-serif;font-weight:300;font-size:14px;letter-spacing:.04em;text-align:left;transition:background .2s,color .2s;width:100%}
+.side-btn.active{background:rgba(201,168,76,.14);color:var(--gold)}
+.side-btn:hover{color:var(--glt)}
+.bottom-nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:120;background:var(--surf);border:1px solid var(--bdr);border-radius:999px;padding:8px;display:flex;gap:2px;box-shadow:0 10px 32px rgba(0,0,0,.45)}
+.bottom-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 14px;border-radius:999px;border:none;background:transparent;color:var(--dim);cursor:pointer;font-family:'Josefin Sans',sans-serif;font-weight:300;font-size:9px;letter-spacing:.04em;transition:background .25s,color .2s}
+.bottom-btn.active{background:var(--gold);color:var(--bg)}
+@media(min-width:769px){.nav{display:none}.bottom-nav{display:none}.app-shell{padding-left:216px}}
+@media(max-width:768px){.sidebar{display:none}.app-shell{padding-bottom:88px}}
 @keyframes f1{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-50px) scale(1.1)}66%{transform:translate(-20px,20px) scale(.9)}}
 @keyframes f2{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-40px,30px) scale(.85)}66%{transform:translate(50px,-20px) scale(1.15)}}
 @keyframes f3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(20px,40px) scale(1.2)}}
@@ -268,19 +268,32 @@ function Nav({onHome}){
   );
 }
 
-function SideRail({active,setActive}){
-  const items=[
-    ['home','Beranda',<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 7.5 8 2l6 5.5M3.5 6.5V14h3v-4h3v4h3V6.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/></svg>],
-    ['skills','Keahlian',<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.2l-3.8 2.1.7-4.3-3.1-3 4.3-.6L8 1.5z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/></svg>],
-    ['projects','Proyek',<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 4.5a1 1 0 0 1 1-1h3l1.2 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4.5z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/></svg>],
-    ['contact','Kontak',<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3.5" width="12" height="9" rx="1.2" stroke="currentColor" strokeWidth="1.3"/><path d="M2.5 4.5 8 9l5.5-4.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/></svg>],
-  ];
+const NAV_ITEMS=[
+  ['home','Beranda',<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 7.5 8 2l6 5.5M3.5 6.5V14h3v-4h3v4h3V6.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/></svg>],
+  ['skills','Keahlian',<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.2l-3.8 2.1.7-4.3-3.1-3 4.3-.6L8 1.5z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/></svg>],
+  ['projects','Proyek',<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 4.5a1 1 0 0 1 1-1h3l1.2 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4.5z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/></svg>],
+  ['contact','Kontak',<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3.5" width="12" height="9" rx="1.2" stroke="currentColor" strokeWidth="1.3"/><path d="M2.5 4.5 8 9l5.5-4.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/></svg>],
+];
+
+function Sidebar({active,setActive,onHome}){
   return(
-    <div className="rail">
-      {items.map(([id,label,icon])=>(
-        <button key={id} onClick={()=>setActive(id)} className={`rail-btn ${active===id?'active':''}`}>
-          {icon}<span>{label}</span>
-        </button>
+    <div className="sidebar">
+      <div className="jf" style={{cursor:'pointer',marginBottom:24}} onClick={onHome}>
+        <div style={{color:'var(--gold)',fontWeight:700,fontSize:20,letterSpacing:'.15em',padding:'0 10px'}}>FRM</div>
+        <div style={{color:'var(--dim)',fontSize:10,letterSpacing:'.15em',padding:'0 10px',marginTop:4,fontWeight:300}}>PORTOFOLIO</div>
+      </div>
+      {NAV_ITEMS.map(([id,label,icon])=>(
+        <button key={id} onClick={()=>setActive(id)} className={`side-btn ${active===id?'active':''}`}>{icon}<span>{label}</span></button>
+      ))}
+    </div>
+  );
+}
+
+function BottomNav({active,setActive}){
+  return(
+    <div className="bottom-nav">
+      {NAV_ITEMS.map(([id,label,icon])=>(
+        <button key={id} onClick={()=>setActive(id)} className={`bottom-btn ${active===id?'active':''}`}>{icon}<span>{label}</span></button>
       ))}
     </div>
   );
@@ -488,7 +501,9 @@ function App(){
   return(
     <div style={{background:'var(--bg)',minHeight:'100vh'}}>
       <Nav onHome={()=>setView('home')}/>
-      <SideRail active={view} setActive={setView}/>
+      <Sidebar active={view} setActive={setView} onHome={()=>setView('home')}/>
+      <BottomNav active={view} setActive={setView}/>
+      <div className="app-shell">
       <div key={view} className="view-fade">
         {view==='home'&&<><Hero onGoProjects={()=>setView('projects')} onGoContact={()=>setView('contact')}/><About/></>}
         {view==='skills'&&<Skills/>}
@@ -496,6 +511,7 @@ function App(){
         {view==='contact'&&<Contact/>}
       </div>
       <Footer onAdminClick={()=>isAdmin?setShowAdmin(true):setShowLogin(true)}/>
+      </div>
       {isAdmin&&(
         <button onClick={()=>setShowAdmin(true)} title="Kelola Proyek" style={{position:'fixed',bottom:32,left:28,zIndex:150,width:52,height:52,borderRadius:'50%',background:'var(--gold)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 4px 20px rgba(201,168,76,.35)'}}>
           <svg width="22" height="22" viewBox="0 0 22 22" fill="none" style={{color:'#0A0B0F'}}><path d="M3 17.25V19h1.75l10.06-10.06-1.75-1.75L3 17.25zM17.71 6.04a.996.996 0 0 0 0-1.41l-1.34-1.34a.996.996 0 0 0-1.41 0l-1.05 1.05 2.75 2.75 1.05-1.05z" fill="currentColor"/></svg>
