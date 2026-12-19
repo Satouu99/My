@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/images/preview.webp" width="100%" alt="Preview Portofolio">
+<img src="assets/preview.webp" width="100%" alt="Preview Portofolio">
 
 # Portofolio FRM
 
