@@ -7,7 +7,7 @@
 Website portofolio pribadi dengan tema hitam dan emas
 
 **[Lihat Website](https://.vercel.app)** ·
-**[GitHub](https://github.com/)** ·
+**[GitHub](https://github.com/Satouu99)** ·
 **[Instagram](https://instagram.com/)**
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white)
@@ -45,16 +45,15 @@ portofolio/
 │   ├── projects.js
 │   └── supabase.js
 └── assets/
-    └── images/
-        ├── preview.webp
-        ├── profile.webp
-        └── projects/
-            └── 01-furina.webp
+     ├── preview.webp
+     ├── profile.webp
+     └── projects/
+          └── 01-furina.webp
 ```
 
 ## Kontak
 
-- GitHub: [@](https://github.com/)
+- GitHub: [@Satouu99](https://github.com/Satouu99)
 - Instagram: [@](https://instagram.com/)
 - Email: email@gmail.com
 
