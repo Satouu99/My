@@ -109,15 +109,10 @@ function AdminPanel({projects,onClose,onLogout}){
 
 function Projects({projects,loading}){
   const chips=t=>(t||'').split(',').map(s=>s.trim()).filter(Boolean);
-  React.useEffect(()=>{
-    const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vi');ro.unobserve(e.target)}}),{threshold:.1});
-    document.querySelectorAll('#projects .rv:not(.vi)').forEach(el=>ro.observe(el));
-    return()=>ro.disconnect();
-  },[projects]);
   return(
-    <section id="projects" style={{padding:'100px 24px',background:'var(--surf)'}}>
+    <section id="projects" style={{padding:'60px 24px 0'}}>
       <div style={{maxWidth:1100,margin:'0 auto'}}>
-        <div className="rv" style={{marginBottom:44}}>
+        <div style={{marginBottom:44}}>
           <div className="jf" style={{color:'var(--gold)',fontWeight:300,letterSpacing:'.2em',fontSize:'12px',marginBottom:14}}>PROYEK</div>
           <h2 className="jf" style={{fontSize:'clamp(1.8rem,4vw,2.8rem)',fontWeight:300,margin:'0 0 10px'}}>Yang Sudah Dibangun</h2>
           <div style={{height:2,background:'linear-gradient(90deg,var(--gold),transparent)',width:56}}/>
@@ -126,8 +121,11 @@ function Projects({projects,loading}){
         {!loading&&projects.length===0&&<div style={{color:'var(--dim)',fontWeight:300,fontSize:'14px',padding:'40px 0'}}>Belum ada proyek.</div>}
         <div style={{display:'flex',flexDirection:'column',gap:20}}>
           {projects.map((p,i)=>(
-            <div key={p.id} className="rv pc">
-              {p.image_url&&<div className="pc-img-wrap"><img src={p.image_url} alt={p.n} loading="lazy"/></div>}
+            <div key={p.id} className="pc" style={{animationDelay:(i*0.08)+'s'}}>
+              {p.image_url&&<div className="pc-img-wrap">
+                <img className="pc-img-blur" src={p.image_url} alt="" aria-hidden="true"/>
+                <img className="pc-img-sharp" src={p.image_url} alt={p.n} loading="lazy"/>
+              </div>}
               <div className="pc-body">
                 <div style={{display:'grid',gridTemplateColumns:'auto 1fr',gap:28,alignItems:'start'}}>
                   <div className="jf" style={{fontWeight:100,fontSize:'42px',lineHeight:1,color:'rgba(201,168,76,.18)',minWidth:56,textAlign:'center'}}>{String(i+1).padStart(2,'0')}</div>
