@@ -33,8 +33,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .di{background:var(--elev);border:1px solid var(--bdr);color:var(--tp);font-family:'Roboto',sans-serif;outline:none;transition:border-color .2s;width:100%;padding:10px 14px;font-size:13px;font-weight:300}
 .di:focus{border-color:var(--gold)}.di::placeholder{color:var(--dim)}
 ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--nbr);border-radius:3px}
-.sidebar{position:fixed;top:0;right:0;bottom:0;background:var(--surf);border-left:1px solid var(--bdr);padding:28px 14px;display:flex;flex-direction:column;z-index:120;overflow-y:auto;overflow-x:hidden;transition:width .3s cubic-bezier(.4,0,.2,1)}
-.side-toggle{position:absolute;top:26px;left:-14px;width:28px;height:28px;border-radius:50%;background:var(--gold);border:1px solid var(--bg);color:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.45);z-index:3}
+.sidebar{position:fixed;top:0;left:0;bottom:0;background:var(--surf);border-right:1px solid var(--bdr);padding:28px 14px;display:flex;flex-direction:column;z-index:120;overflow-y:auto;overflow-x:hidden;transition:width .3s cubic-bezier(.4,0,.2,1)}
 .sidebar-logo{position:relative;z-index:1;cursor:pointer;margin-bottom:20px;white-space:nowrap}
 .sidebar.collapsed .sidebar-logo{text-align:center}
 .side-div{height:1px;background:var(--bdr);margin:16px 6px;position:relative;z-index:1}
@@ -49,7 +48,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .bottom-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 14px;border-radius:999px;border:none;background:transparent;color:var(--dim);cursor:pointer;font-family:'Josefin Sans',sans-serif;font-weight:300;font-size:9px;letter-spacing:.04em;transition:background .25s,color .2s}
 .bottom-btn.active{background:var(--gold);color:var(--bg)}
 .app-shell{transition:padding-right .3s cubic-bezier(.4,0,.2,1)}
-@media(min-width:769px){.nav{display:none}.bottom-nav{display:none}.app-shell{padding-right:var(--sbw,216px)}}
+@media(min-width:769px){.nav{display:none}.bottom-nav{display:none}.app-shell{padding-left:var(--sbw,216px)}}
 @media(max-width:768px){.sidebar{display:none}.app-shell{padding-bottom:88px}}
 @keyframes f1{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-50px) scale(1.1)}66%{transform:translate(-20px,20px) scale(.9)}}
 @keyframes f2{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-40px,30px) scale(.85)}66%{transform:translate(50px,-20px) scale(1.15)}}
@@ -74,14 +73,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 @media(prefers-reduced-motion:reduce){.mq{animation:none}.pc{animation:none}}
 .sbar-track{height:4px;background:var(--elev);border-radius:2px;overflow:hidden}
 .sbar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--gold),var(--glt));transition:width 1s cubic-bezier(.16,1,.3,1)}
-.rail{position:fixed;top:50%;right:20px;transform:translateY(-50%);z-index:120;display:flex;flex-direction:column;gap:6px;background:var(--surf);border:1px solid var(--bdr);border-radius:16px;padding:10px}
-.rail-btn{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:10px;border:none;cursor:pointer;background:transparent;color:var(--dim);transition:background .2s,color .2s;font-family:'Josefin Sans',sans-serif;font-weight:300;font-size:13px;letter-spacing:.04em;white-space:nowrap}
-.rail-btn.active{background:rgba(201,168,76,.14);color:var(--gold)}
-.rail-btn:hover{color:var(--glt)}
 .view-fade{animation:fiu .5s ease}
-@media(max-width:640px){.rail{right:10px;padding:8px}.rail-btn{padding:10px;gap:0}.rail-btn span{display:none}}
 @media(prefers-reduced-motion:reduce){.view-fade{animation:none}}
 .contact-ok{height:100%;min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--gold);padding:48px;text-align:center}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.type-cur{display:inline-block;width:2px;height:15px;background:var(--gold);margin-left:3px;vertical-align:middle;animation:blink 1s step-end infinite}
+@media(prefers-reduced-motion:reduce){.type-cur{animation:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -288,17 +285,21 @@ function Sidebar({active,setActive,onHome,open,setOpen}){
   const stats=[['3+','Proyek'],['5+','Teknologi'],['1','Semester']];
   return(
     <div className={`sidebar ${open?'':'collapsed'}`} style={{width:open?216:76}}>
-      <button className="side-toggle" onClick={()=>setOpen(!open)} title={open?'Tutup sidebar':'Buka sidebar'}>
-        <svg width="13" height="13" viewBox="0 0 13 13" fill="none" style={{transform:open?'rotate(0deg)':'rotate(180deg)',transition:'transform .3s'}}>
-          <path d="M8.3 2 3.8 6.5l4.5 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-      </button>
       <div className="jf sidebar-logo" onClick={onHome}>
         <div style={{color:'var(--gold)',fontWeight:700,fontSize:open?20:17,letterSpacing:'.1em'}}>{open?'FRM':'F'}</div>
         {open&&<div style={{color:'var(--dim)',fontSize:10,letterSpacing:'.15em',marginTop:4,fontWeight:300}}>PORTOFOLIO</div>}
       </div>
       <div className="side-div"/>
       <div className="side-nav">
+        <button onClick={()=>setOpen(!open)} className="side-btn" title={open?'Tutup menu':'Buka menu'}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{flexShrink:0}}>
+            <line x1="2" y1="4.5" x2="14" y2="4.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+            <line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+            <line x1="2" y1="11.5" x2="14" y2="11.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+          </svg>
+          {open&&<span>Menu</span>}
+        </button>
+        <div className="side-div" style={{margin:'8px 6px'}}/>
         {NAV_ITEMS.map(([id,label,icon])=>(
           <button key={id} onClick={()=>setActive(id)} className={`side-btn ${active===id?'active':''}`} title={label}>
             {icon}{open&&<span>{label}</span>}
@@ -339,7 +340,39 @@ function BottomNav({active,setActive}){
   );
 }
 
+function useTypewriter(words){
+  const [disp,setDisp]=React.useState('');
+  const S=React.useRef({wi:0,ci:0,del:false});
+  const T=React.useRef(null);
+  React.useEffect(()=>{
+    function tick(){
+      const {wi,ci,del}=S.current;
+      const w=words[wi];
+      if(!del){
+        const n=ci+1;
+        setDisp(w.slice(0,n));
+        S.current=n===w.length?{wi,ci:n,del:true}:{wi,ci:n,del:false};
+        T.current=setTimeout(tick,n===w.length?1800:80);
+      }else{
+        const n=ci-1;
+        setDisp(w.slice(0,n));
+        if(n===0){
+          S.current={wi:(wi+1)%words.length,ci:0,del:false};
+          T.current=setTimeout(tick,320);
+        }else{
+          S.current={wi,ci:n,del:true};
+          T.current=setTimeout(tick,42);
+        }
+      }
+    }
+    T.current=setTimeout(tick,700);
+    return()=>clearTimeout(T.current);
+  },[]);
+  return disp;
+}
+
 function Hero({onGoProjects,onGoContact}){
+  const typed=useTypewriter(['Mahasiswa Informatika','Bot Developer','Web Developer','Database Enthusiast']);
   return(
     <section style={{minHeight:'calc(100vh - 56px)',position:'relative',overflow:'hidden',display:'flex',alignItems:'center'}}>
       <div style={{position:'absolute',inset:0,pointerEvents:'none',zIndex:0}}>
@@ -351,7 +384,7 @@ function Hero({onGoProjects,onGoContact}){
         <div className="fi1 jf" style={{color:'var(--gold)',fontWeight:300,letterSpacing:'.2em',fontSize:'12px',marginBottom:28}}>PORTFOLIO · MAHASISWA INFORMATIKA</div>
         <h1 className="fi2 jf" style={{fontSize:'clamp(2.6rem,7.5vw,6rem)',fontWeight:100,lineHeight:1.06,letterSpacing:'-.01em',margin:'0 0 6px',color:'var(--tp)'}}>FAIZ RAMDHAN</h1>
         <h1 className="fi2 jf" style={{fontSize:'clamp(2.6rem,7.5vw,6rem)',fontWeight:700,lineHeight:1.06,letterSpacing:'-.01em',margin:'0 0 28px',background:'linear-gradient(90deg,#C9A84C,#E8C96B,#C9A84C)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text'}}>MUZAKI.</h1>
-        <p className="fi3" style={{color:'var(--dim)',fontWeight:300,fontSize:'1rem',lineHeight:1.75,maxWidth:460,marginBottom:40}}>Mahasiswa Teknik Informatika semester satu — membangun bot, basis data, dan antarmuka web. Belajar paling cepat saat tangan sedang menulis kode.</p>
+        <div className="fi3 jf" style={{color:'var(--dim)',fontWeight:300,letterSpacing:'.1em',fontSize:'15px',marginBottom:40,minHeight:22}}>{typed}<span className="type-cur"/></div>
         <div className="fi4" style={{display:'flex',gap:16,flexWrap:'wrap',alignItems:'center'}}>
           <button className="gt jf" style={{padding:'12px 30px',letterSpacing:'.12em',fontSize:'13px',fontWeight:400}} onClick={onGoProjects}>LIHAT PROYEK</button>
           <button onClick={onGoContact} style={{background:'transparent',border:'none',color:'var(--dim)',fontFamily:'Josefin Sans,sans-serif',fontWeight:300,letterSpacing:'.12em',fontSize:'13px',cursor:'pointer',display:'flex',alignItems:'center',gap:8}}>
@@ -516,7 +549,14 @@ function App(){
   const [isAdmin,setIsAdmin]=React.useState(false);
   const [showLogin,setShowLogin]=React.useState(false);
   const [showAdmin,setShowAdmin]=React.useState(false);
-  const [view,setView]=React.useState('home');
+  const [view,setView]=React.useState(()=>{
+    try{
+      const saved=localStorage.getItem('frm_view');
+      if(['home','skills','projects','contact'].includes(saved))return saved;
+    }catch(e){}
+    return 'home';
+  });
+  React.useEffect(()=>{try{localStorage.setItem('frm_view',view);}catch(e){}},[view]);
   const [sidebarOpen,setSidebarOpen]=React.useState(true);
 
   const refetch=async()=>{
