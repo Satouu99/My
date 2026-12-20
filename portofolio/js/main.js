@@ -1,8 +1,8 @@
 const SKILLS={
-  Frontend:[['HTML5',85],['CSS3',80],['JavaScript',75],['React.js',65],['Tailwind CSS',70]],
-  Backend:[['Node.js',70],['Express.js',60],['PHP',55]],
-  Database:[['MySQL',65],['SQLite',55],['Supabase',60]],
-  Tools:[['Git',70],['GitHub',70],['VS Code',85],['Termux',75]],
+  Frontend:[['HTML5',45],['CSS3',40],['JavaScript',35],['React.js',35],['Tailwind CSS',10]],
+  Backend:[['Node.js',30],['Express.js',10],['PHP',40]],
+  Database:[['MySQL',55],['SQLite',55],['Supabase',50]],
+  Tools:[['Git',65],['GitHub',70],['VS Code',75],['Termux',75]],
 };
 
 function SkillBar({name,level}){
