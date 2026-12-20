@@ -34,8 +34,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .di:focus{border-color:var(--gold)}.di::placeholder{color:var(--dim)}
 ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--nbr);border-radius:3px}
 .sidebar{position:fixed;top:0;left:0;bottom:0;background:var(--surf);border-right:1px solid var(--bdr);padding:28px 14px;display:flex;flex-direction:column;z-index:120;overflow-y:auto;overflow-x:hidden;transition:width .3s cubic-bezier(.4,0,.2,1)}
-.sidebar-logo{position:relative;z-index:1;cursor:pointer;margin-bottom:20px;white-space:nowrap}
-.sidebar.collapsed .sidebar-logo{text-align:center}
+.sidebar-logo{position:relative;z-index:1;cursor:pointer;margin-bottom:20px;white-space:nowrap;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+.sidebar.collapsed .sidebar-logo{align-items:center;text-align:center}
 .side-div{height:1px;background:var(--bdr);margin:16px 6px;position:relative;z-index:1}
 .side-nav{position:relative;z-index:1;display:flex;flex-direction:column;gap:4px}
 .side-btn{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;border:none;cursor:pointer;background:transparent;color:var(--dim);font-family:'Josefin Sans',sans-serif;font-weight:300;font-size:14px;letter-spacing:.04em;text-align:left;transition:background .2s,color .2s;width:100%;white-space:nowrap}
