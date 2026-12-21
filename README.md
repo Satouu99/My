@@ -6,7 +6,7 @@
 
 Website portofolio pribadi dengan tema hitam dan emas
 
-**[Lihat Website](https://.vercel.app)** ·
+**[Lihat Website](https://my-portofolio-portofolio.vercel.app/)** ·
 **[GitHub](https://github.com/Satouu99)** ·
 **[Instagram](https://instagram.com/)**
 
