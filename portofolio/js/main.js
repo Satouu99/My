@@ -2,7 +2,7 @@ const SKILLS={
   Frontend:[['HTML5',45],['CSS3',40],['JavaScript',35],['React.js',35],['Tailwind CSS',10]],
   Backend:[['Node.js',30],['Express.js',10],['PHP',40]],
   Database:[['MySQL',55],['SQLite',55],['Supabase',50]],
-  Tools:[['Git',65],['GitHub',70],['VS Code',75],['Termux',75]],
+  Tools:[['Git',65],['GitHub',60],['VS Code',75],['Termux',75]],
 };
 
 function SkillBar({name,level}){
@@ -180,7 +180,7 @@ function About(){
             <div className="jf" style={{color:'var(--gold)',fontWeight:300,letterSpacing:'.2em',fontSize:'12px',marginBottom:14}}>TENTANG</div>
             <h2 className="jf" style={{fontSize:'clamp(1.8rem,4vw,2.8rem)',fontWeight:300,margin:'0 0 10px',lineHeight:1.2}}>Siapa Faiz?</h2>
             <div style={{height:2,background:'linear-gradient(90deg,var(--gold),transparent)',marginBottom:22,width:56}}/>
-            <p style={{color:'var(--dim)',fontWeight:300,lineHeight:1.8,marginBottom:16,maxWidth:470}}>Mahasiswa Teknik Informatika semester pertama yang antusias membangun hal berguna dari nol. Dari bot WhatsApp otomasi hingga skema basis data — percaya bahwa belajar terbaik terjadi ketika tangan sedang menulis kode.</p>
+            <p style={{color:'var(--dim)',fontWeight:300,lineHeight:1.8,marginBottom:16,maxWidth:470}}>Mahasiswa Teknik Informatika yang penasaran akan hal - hal baru. Dari bot WhatsApp otomasi hingga skema basis data — percaya bahwa belajar terbaik terjadi ketika tangan sedang menulis kode.</p>
             <p style={{color:'var(--dim)',fontWeight:300,lineHeight:1.8,marginBottom:36,maxWidth:470}}>Aktif mengeksplorasi ekosistem JavaScript, desain basis data relasional, dan web modern. Selalu ingin tahu — apa lagi yang bisa dibangun?</p>
             <div style={{display:'flex',gap:28,flexWrap:'wrap'}}>
               {[['3+','Proyek Aktif'],['5+','Teknologi'],['1','Semester']].map(([n,l])=>(
